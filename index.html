@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Plant Watering Robot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+            touch-action: pan-y;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .status-section {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .robot-status {
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .status-idle { background: #e3f2fd; color: #1976d2; }
+        .status-moving { background: #fff3e0; color: #f57c00; }
+        .status-watering { background: #e8f5e9; color: #388e3c; }
+        .status-offline { background: #ffebee; color: #c62828; }
+
+        .connection-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .connection-info label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .connection-info input {
+            width: 60%;
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 10px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .control-btn {
+            padding: 20px;
+            background: #f5f5f5;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 24px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .control-btn:active {
+            background: #667eea;
+            color: white;
+            transform: scale(0.95);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sensor-data {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .sensor-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .sensor-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+            margin: 5px 0;
+        }
+
+        .sensor-label {
+            font-size: 12px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .weather-day {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 10px 5px;
+            text-align: center;
+            min-width: 60px;
+        }
+
+        .weather-day-name {
+            font-size: 11px;
+            font-weight: 700;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .weather-icon {
+            font-size: 28px;
+            margin: 5px 0;
+        }
+
+        .weather-temp {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+            margin: 3px 0;
+        }
+
+        .weather-condition {
+            font-size: 9px;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        .rain-indicator {
+            font-size: 10px;
+            color: #2196f3;
+            font-weight: 600;
+            margin-top: 3px;
+        }
+
+        .log-section {
+            max-height: 150px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .log-entry {
+            padding: 5px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .log-entry:last-child {
+            border-bottom: none;
+        }
+
+        .timestamp {
+            color: #999;
+            margin-right: 10px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌱 Plant Robot Control</h1>
+            <p>Smart Watering System</p>
+        </div>
+
+        <div class="card">
+            <div class="status-section">
+                <div id="robotStatus" class="robot-status status-offline">
+                    ⚫ Disconnected
+                </div>
+            </div>
+
+            <div class="connection-info">
+                <label>ESP32 IP:</label>
+                <input type="text" id="espIP" placeholder="192.168.1.100" value="192.168.1.100">
+            </div>
+
+            <button class="btn btn-primary" onclick="connectRobot()">
+                🔌 Connect to Robot
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="section-title">📹 Live Camera Feed</div>
+            <div style="background: #fff3e0; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 12px; color: #e65100;">
+                ℹ️ See what the robot sees - Use for manual navigation
+            </div>
+            <div style="position: relative; width: 100%; padding-top: 75%; background: #000; border-radius: 12px; overflow: hidden;">
+                <img id="cameraFeed" 
+                     src="" 
+                     alt="Camera feed will appear here when connected" 
+                     style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: contain;"
+                     onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 300%22%3E%3Crect fill=%22%23333%22 width=%22400%22 height=%22300%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 fill=%22%23999%22 font-size=%2218%22 font-family=%22Arial%22%3ECamera Offline%3C/text%3E%3C/svg%3E'">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button class="btn btn-primary" onclick="startCamera()" style="flex: 1; padding: 12px;">
+                    📷 Start Stream
+                </button>
+                <button class="btn btn-warning" onclick="stopCamera()" style="flex: 1; padding: 12px;">
+                    ⏹️ Stop Stream
+                </button>
+            </div>
+            <div style="margin-top: 10px; font-size: 12px; color: #666; text-align: center;">
+                <span id="cameraStatus">Camera disconnected</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">🎮 Manual Controls</div>
+            
+            <div class="control-grid">
+                <div></div>
+                <button class="control-btn" onclick="sendCommand('FORWARD')">⬆️</button>
+                <div></div>
+                <button class="control-btn" onclick="sendCommand('LEFT')">⬅️</button>
+                <button class="control-btn" onclick="sendCommand('STOP')">⏹️</button>
+                <button class="control-btn" onclick="sendCommand('RIGHT')">➡️</button>
+                <div></div>
+                <button class="control-btn" onclick="sendCommand('BACKWARD')">⬇️</button>
+                <div></div>
+            </div>
+
+            <button class="btn btn-success" onclick="sendCommand('WATER')">
+                💧 Water Plant Now
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="section-title">🤖 Auto Mode (Green Tape Navigation)</div>
+            <div style="background: #e8f5e9; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 13px; color: #2e7d32;">
+                ℹ️ Robot will follow green tape paths to reach plants automatically
+            </div>
+            <button class="btn btn-primary" onclick="sendCommand('AUTO_START')">
+                ▶️ Start Auto Patrol & Water
+            </button>
+            <button class="btn btn-warning" onclick="sendCommand('AUTO_STOP')">
+                ⏸️ Pause Auto Mode
+            </button>
+            <button class="btn btn-danger" onclick="sendCommand('RETURN_HOME')">
+                🏠 Follow Tape to Base
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="section-title">📊 Sensor Data</div>
+            <div class="sensor-data">
+                <div class="sensor-item">
+                    <div class="sensor-label">Soil Moisture</div>
+                    <div class="sensor-value" id="moisture">--</div>
+                    <div class="sensor-label">%</div>
+                </div>
+                <div class="sensor-item">
+                    <div class="sensor-label">Water Level</div>
+                    <div class="sensor-value" id="waterLevel">--</div>
+                    <div class="sensor-label">%</div>
+                </div>
+                <div class="sensor-item">
+                    <div class="sensor-label">Battery</div>
+                    <div class="sensor-value" id="battery">--</div>
+                    <div class="sensor-label">%</div>
+                </div>
+                <div class="sensor-item">
+                    <div class="sensor-label">Line Detection</div>
+                    <div class="sensor-value" id="lineDetect" style="font-size: 20px;">--</div>
+                    <div class="sensor-label">Tape Found</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">🌤️ Weekly Weather Forecast</div>
+            <div style="background: #e3f2fd; padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 12px; color: #1565c0;">
+                ℹ️ Helps plan watering schedule - Robot reduces watering before rain
+            </div>
+            
+            <div style="margin-bottom: 15px;">
+                <label style="font-size: 13px; font-weight: 600; color: #666; display: block; margin-bottom: 8px;">
+                    📍 Select Your City:
+                </label>
+                <select id="citySelector" onchange="changeCity()" style="width: 100%; padding: 10px; border: 2px solid #ddd; border-radius: 8px; font-size: 14px; background: white; cursor: pointer;">
+                    <optgroup label="Punjab">
+                        <option value="30.9010,75.8573">Ludhiana</option>
+                        <option value="31.6340,74.8723" selected>Amritsar</option>
+                        <option value="30.3398,76.3869">Mohali</option>
+                        <option value="31.3260,75.5762">Jalandhar</option>
+                        <option value="30.2046,74.4586">Bathinda</option>
+                        <option value="31.0794,77.1734">Pathankot</option>
+                        <option value="30.7046,76.7179">Patiala</option>
+                    </optgroup>
+                    <optgroup label="Haryana & Chandigarh">
+                        <option value="30.7333,76.7794">Chandigarh</option>
+                        <option value="30.6942,76.8606">Panchkula</option>
+                        <option value="28.4595,77.0266">Gurgaon</option>
+                        <option value="29.1492,75.7217">Hisar</option>
+                        <option value="28.9845,77.0266">Faridabad</option>
+                        <option value="30.1575,77.2840">Ambala</option>
+                        <option value="29.3803,76.9694">Rohtak</option>
+                        <option value="28.9931,76.8672">Panipat</option>
+                    </optgroup>
+                    <optgroup label="Himachal Pradesh">
+                        <option value="31.1048,77.1734">Shimla</option>
+                        <option value="32.2190,76.3234">Dharamshala</option>
+                        <option value="31.6912,76.5328">Solan</option>
+                        <option value="31.8050,76.5286">Kasauli</option>
+                    </optgroup>
+                    <optgroup label="Jammu & Kashmir">
+                        <option value="32.7266,74.8570">Jammu</option>
+                        <option value="34.0837,74.7973">Srinagar</option>
+                    </optgroup>
+                    <optgroup label="Rajasthan">
+                        <option value="26.9124,75.7873">Jaipur</option>
+                        <option value="25.2138,75.8648">Kota</option>
+                        <option value="26.4499,74.6399">Jodhpur</option>
+                        <option value="24.5854,73.7125">Udaipur</option>
+                    </optgroup>
+                    <optgroup label="Uttar Pradesh">
+                        <option value="28.6139,77.2090">Delhi/NCR</option>
+                        <option value="28.6692,77.4538">Noida</option>
+                        <option value="28.6304,77.3768">Ghaziabad</option>
+                        <option value="26.8467,80.9462">Lucknow</option>
+                        <option value="25.4358,81.8463">Allahabad</option>
+                        <option value="25.3176,82.9739">Varanasi</option>
+                        <option value="27.1767,78.0081">Agra</option>
+                    </optgroup>
+                    <optgroup label="West India">
+                        <option value="23.0225,72.5714">Ahmedabad</option>
+                        <option value="19.0760,72.8777">Mumbai</option>
+                        <option value="18.5204,73.8567">Pune</option>
+                        <option value="15.2993,74.1240">Goa</option>
+                        <option value="21.1458,79.0882">Nagpur</option>
+                    </optgroup>
+                    <optgroup label="South India">
+                        <option value="12.9716,77.5946">Bangalore</option>
+                        <option value="13.0827,80.2707">Chennai</option>
+                        <option value="17.3850,78.4867">Hyderabad</option>
+                        <option value="11.0168,76.9558">Coimbatore</option>
+                        <option value="8.5241,76.9366">Trivandrum</option>
+                        <option value="9.9312,76.2673">Kochi</option>
+                        <option value="12.2958,76.6394">Mysore</option>
+                    </optgroup>
+                    <optgroup label="East India">
+                        <option value="22.5726,88.3639">Kolkata</option>
+                        <option value="25.5941,85.1376">Patna</option>
+                        <option value="26.8467,80.9462">Bhubaneswar</option>
+                    </optgroup>
+                    <optgroup label="Central India">
+                        <option value="23.2599,77.4126">Bhopal</option>
+                        <option value="22.7196,75.8577">Indore</option>
+                    </optgroup>
+                </select>
+            </div>
+            
+            <div id="weatherForecast" style="text-align: center; padding: 10px; color: #666;">
+                Loading weather data...
+            </div>
+            <div style="overflow-x: auto; -webkit-overflow-scrolling: touch;">
+                <div id="weatherDays" style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 10px; min-width: 490px;">
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="section-title">📝 Activity Log</div>
+            <div class="log-section" id="activityLog">
+                <div class="log-entry">
+                    <span class="timestamp">--:--</span>
+                    <span>Waiting for connection...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let espIP = '192.168.1.100';
+        let isConnected = false;
+        let updateInterval;
+        let weatherInterval;
+        let currentCity = { lat: 31.6340, lon: 74.8723, name: 'Amritsar, Punjab' };
+
+        function addLog(message) {
+            const log = document.getElementById('activityLog');
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span class="timestamp">${time}</span><span>${message}</span>`;
+            log.insertBefore(entry, log.firstChild);
+            
+            if (log.children.length > 10) {
+                log.removeChild(log.lastChild);
+            }
+        }
+
+        function updateStatus(status) {
+            const statusEl = document.getElementById('robotStatus');
+            statusEl.className = 'robot-status';
+            
+            switch(status) {
+                case 'idle':
+                    statusEl.className += ' status-idle';
+                    statusEl.innerHTML = '🟢 Ready';
+                    break;
+                case 'moving':
+                    statusEl.className += ' status-moving pulse';
+                    statusEl.innerHTML = '🟠 Moving';
+                    break;
+                case 'watering':
+                    statusEl.className += ' status-watering pulse';
+                    statusEl.innerHTML = '💧 Watering';
+                    break;
+                default:
+                    statusEl.className += ' status-offline';
+                    statusEl.innerHTML = '⚫ Disconnected';
+            }
+        }
+
+        async function connectRobot() {
+            espIP = document.getElementById('espIP').value;
+            
+            if (!espIP) {
+                alert('Please enter ESP32 IP address');
+                return;
+            }
+
+            addLog('Connecting to robot...');
+            
+            try {
+                const response = await fetch(`http://${espIP}/status`);
+                
+                if (response.ok) {
+                    isConnected = true;
+                    updateStatus('idle');
+                    addLog('✅ Connected successfully!');
+                    startDataUpdate();
+                } else {
+                    throw new Error('Connection failed');
+                }
+            } catch (error) {
+                isConnected = false;
+                updateStatus('offline');
+                addLog('❌ Connection failed. Check IP and try again.');
+            }
+        }
+
+        async function sendCommand(command) {
+            if (!isConnected) {
+                alert('Please connect to robot first!');
+                return;
+            }
+
+            addLog(`Sending command: ${command}`);
+            
+            try {
+                const response = await fetch(`http://${espIP}/command?cmd=${command}`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    addLog(`✅ ${data.message || 'Command sent'}`);
+                    
+                    if (command === 'WATER') {
+                        updateStatus('watering');
+                        setTimeout(() => updateStatus('idle'), 3000);
+                    } else if (['FORWARD', 'BACKWARD', 'LEFT', 'RIGHT'].includes(command)) {
+                        updateStatus('moving');
+                        setTimeout(() => updateStatus('idle'), 1000);
+                    }
+                } else {
+                    throw new Error('Command failed');
+                }
+            } catch (error) {
+                addLog('❌ Failed to send command');
+            }
+        }
+
+        async function updateSensorData() {
+            if (!isConnected) return;
+
+            try {
+                const response = await fetch(`http://${espIP}/sensors`);
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    document.getElementById('moisture').textContent = data.moisture || '--';
+                    document.getElementById('waterLevel').textContent = data.waterLevel || '--';
+                    document.getElementById('battery').textContent = data.battery || '--';
+                    document.getElementById('lineDetect').textContent = data.lineDetected ? '✅' : '❌';
+                }
+            } catch (error) {
+                console.log('Failed to fetch sensor data');
+            }
+        }
+
+        function startDataUpdate() {
+            if (updateInterval) clearInterval(updateInterval);
+            if (weatherInterval) clearInterval(weatherInterval);
+            updateInterval = setInterval(updateSensorData, 2000);
+            weatherInterval = setInterval(fetchWeather, 3600000); // Update every hour
+            fetchWeather(); // Fetch immediately
+        }
+
+        function changeCity() {
+            const selector = document.getElementById('citySelector');
+            const coords = selector.value.split(',');
+            const cityName = selector.options[selector.selectedIndex].text;
+            
+            currentCity = {
+                lat: parseFloat(coords[0]),
+                lon: parseFloat(coords[1]),
+                name: cityName
+            };
+            
+            addLog(`📍 Changed location to ${cityName}`);
+            fetchWeather();
+        }
+
+        async function fetchWeather() {
+            const lat = currentCity.lat;
+            const lon = currentCity.lon;
+            
+            document.getElementById('weatherForecast').innerHTML = 
+                '<span style="color: #666;">🔄 Loading weather...</span>';
+            
+            try {
+                // Method 1: Try direct API call
+                const response = await fetch(
+                    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode&timezone=Asia/Kolkata&forecast_days=7`,
+                    { mode: 'cors' }
+                );
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    displayWeather(data);
+                    addLog('🌤️ Weather forecast updated');
+                    document.getElementById('weatherForecast').innerHTML = 
+                        `<span style="color: #388e3c; font-weight: 600;">✅ Live forecast for ${currentCity.name}</span>`;
+                    return;
+                }
+            } catch (error) {
+                console.log('Direct API failed:', error);
+            }
+            
+            // Method 2: Try getting weather from ESP32 (if connected)
+            if (isConnected) {
+                try {
+                    const response = await fetch(`http://${espIP}/weather`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        displayWeather(data);
+                        addLog('🌤️ Weather loaded via ESP32');
+                        document.getElementById('weatherForecast').innerHTML = 
+                            '<span style="color: #388e3c; font-weight: 600;">✅ Weather loaded via ESP32</span>';
+                        return;
+                    }
+                } catch (error) {
+                    console.log('ESP32 weather proxy failed:', error);
+                }
+            }
+            
+            // Method 3: Show sample/demo data
+            displaySampleWeather();
+            document.getElementById('weatherForecast').innerHTML = 
+                `<span style="color: #ff9800;">⚠️ Demo weather for ${currentCity.name}</span>`;
+            addLog('⚠️ Showing sample weather data');
+        }
+        
+        function displaySampleWeather() {
+            // Display sample weather data for demonstration
+            const weatherDays = document.getElementById('weatherDays');
+            weatherDays.innerHTML = '';
+            
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const today = new Date().getDay();
+            
+            const sampleData = [
+                { max: 32, min: 22, rain: 10, code: 0 },
+                { max: 34, min: 24, rain: 5, code: 1 },
+                { max: 31, min: 23, rain: 60, code: 61 },
+                { max: 29, min: 21, rain: 80, code: 63 },
+                { max: 30, min: 22, rain: 40, code: 3 },
+                { max: 33, min: 23, rain: 15, code: 2 },
+                { max: 35, min: 25, rain: 5, code: 0 }
+            ];
+            
+            for (let i = 0; i < 7; i++) {
+                const dayIndex = (today + i) % 7;
+                const dayName = i === 0 ? 'Today' : days[dayIndex];
+                const data = sampleData[i];
+                
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'weather-day';
+                dayDiv.innerHTML = `
+                    <div class="weather-day-name">${dayName}</div>
+                    <div class="weather-icon">${getWeatherIcon(data.code)}</div>
+                    <div class="weather-temp">${data.max}°</div>
+                    <div style="font-size: 11px; color: #999;">${data.min}°</div>
+                    <div class="weather-condition">${getWeatherDesc(data.code)}</div>
+                    ${data.rain > 30 ? `<div class="rain-indicator">💧${data.rain}%</div>` : ''}
+                `;
+                weatherDays.appendChild(dayDiv);
+            }
+        }
+
+        function getWeatherIcon(code) {
+            // WMO Weather codes
+            if (code === 0) return '☀️';
+            if (code <= 3) return '⛅';
+            if (code <= 48) return '☁️';
+            if (code <= 67) return '🌧️';
+            if (code <= 77) return '🌨️';
+            if (code <= 82) return '🌧️';
+            if (code <= 86) return '🌨️';
+            if (code >= 95) return '⛈️';
+            return '🌤️';
+        }
+
+        function getWeatherDesc(code) {
+            if (code === 0) return 'Clear';
+            if (code <= 3) return 'Partly Cloudy';
+            if (code <= 48) return 'Cloudy';
+            if (code <= 67) return 'Rainy';
+            if (code <= 77) return 'Snowy';
+            if (code <= 82) return 'Showers';
+            if (code <= 86) return 'Snow';
+            if (code >= 95) return 'Thunderstorm';
+            return 'Fair';
+        }
+
+        function displayWeather(data) {
+            const weatherDays = document.getElementById('weatherDays');
+            weatherDays.innerHTML = '';
+            
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const today = new Date().getDay();
+            
+            for (let i = 0; i < 7; i++) {
+                const dayIndex = (today + i) % 7;
+                const dayName = i === 0 ? 'Today' : days[dayIndex];
+                
+                const maxTemp = Math.round(data.daily.temperature_2m_max[i]);
+                const minTemp = Math.round(data.daily.temperature_2m_min[i]);
+                const rainProb = data.daily.precipitation_probability_max[i];
+                const weatherCode = data.daily.weathercode[i];
+                
+                const dayDiv = document.createElement('div');
+                dayDiv.className = 'weather-day';
+                dayDiv.innerHTML = `
+                    <div class="weather-day-name">${dayName}</div>
+                    <div class="weather-icon">${getWeatherIcon(weatherCode)}</div>
+                    <div class="weather-temp">${maxTemp}°</div>
+                    <div style="font-size: 11px; color: #999;">${minTemp}°</div>
+                    <div class="weather-condition">${getWeatherDesc(weatherCode)}</div>
+                    ${rainProb > 30 ? `<div class="rain-indicator">💧${rainProb}%</div>` : ''}
+                `;
+                weatherDays.appendChild(dayDiv);
+            }
+            
+            document.getElementById('weatherForecast').innerHTML = 
+                '<span style="color: #388e3c; font-weight: 600;">✅ Forecast loaded for Amritsar</span>';
+        }
+
+        // Initialize
+        addLog('App started. Enter IP and connect.');
+        
+        // Load weather with a slight delay to ensure DOM is ready
+        setTimeout(() => {
+            fetchWeather();
+        }, 500);
+    </script>
+</body>
+</html>
